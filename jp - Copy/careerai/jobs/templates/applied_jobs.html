@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>📄 Applied Jobs</h3>
+
+{% for job in jobs %}
+<div class="card">
+
+    <h5>{{ job.job_title }}</h5>
+    <p>{{ job.company }} | {{ job.location }}</p>
+    <small>Applied on: {{ job.applied_at }}</small>
+
+    <!-- ✅ STATUS (ADD HERE) -->
+    <p class="mt-2">
+        <b>Status:</b>
+
+        {% if job.status == "Pending" %}
+            <span style="color:orange;">🟡 Pending</span>
+        {% elif job.status == "Accepted" %}
+            <span style="color:green;">🟢 Accepted</span>
+        {% elif job.status == "Rejected" %}
+            <span style="color:red;">🔴 Rejected</span>
+        {% endif %}
+    </p>
+
+    <!-- ❌ CANCEL APPLY -->
+    <form method="POST" action="{% url 'delete_applied_job' job.id %}">
+        {% csrf_token %}
+        <button class="btn btn-danger btn-sm mt-2">
+            ❌ Cancel Application
+        </button>
+    </form>
+
+</div>
+
+{% empty %}
+<div class="card">
+    <p>No applied jobs yet 😢</p>
+</div>
+{% endfor %}
+
+{% endblock %}

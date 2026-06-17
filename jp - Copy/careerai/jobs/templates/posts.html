@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.feed-container {
+    max-width: 720px;
+    margin: auto;
+}
+
+/* CREATE POST BOX */
+.create-box {
+    background: white;
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+
+.post-card {
+    background: white;
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+
+.post-header {
+    display: flex;
+    justify-content: space-between;
+}
+
+.user {
+    font-weight: bold;
+    color: #0a66c2;
+}
+
+.time {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.post-content {
+    margin-top: 10px;
+}
+
+.post-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 15px;
+    font-size: 14px;
+}
+
+.post-actions span, .post-actions a {
+    cursor: pointer;
+    padding: 5px 8px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #64748b;
+}
+
+.post-actions span:hover,
+.post-actions a:hover {
+    background: #f1f5f9;
+}
+
+/* EDIT DELETE BUTTONS */
+.post-controls {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+}
+</style>
+
+<div class="feed-container">
+
+    <!-- CREATE POST -->
+    <div class="create-box">
+        <h5>📝 Start a post</h5>
+
+        <form method="POST">
+            {% csrf_token %}
+            <textarea name="content" rows="3" class="form-control mb-2"
+                placeholder="Share your thoughts..."></textarea>
+            <button class="btn btn-primary w-100">Post</button>
+        </form>
+    </div>
+
+    <!-- FEED -->
+    {% for post in posts %}
+    <div class="post-card">
+
+        <!-- HEADER -->
+        <div class="post-header">
+            <div class="user">👤 {{ post.user.username }}</div>
+            <div class="time">{{ post.created_at|date:"M d, H:i" }}</div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="post-content">
+            {{ post.content }}
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="post-actions">
+
+            <!-- LIKE -->
+            <a href="{% url 'like_post' post.id %}">
+                👍 {{ post.like_set.count }} Likes
+            </a>
+
+            <!-- COMMENT -->
+            <span onclick="toggleComment('{{ post.id }}')">
+                💬 Comment
+            </span>
+
+            <!-- SHARE -->
+            <span onclick="sharePost()">
+                🔁 Share
+            </span>
+
+        </div>
+
+        <!-- ✅ STEP 4: EDIT + DELETE -->
+        {% if request.user.is_authenticated and post.user.id == request.user.id %}
+        <div class="post-controls">
+
+            <a href="{% url 'edit_post' post.id %}" 
+               class="btn btn-sm btn-outline-primary">
+                ✏️ Edit
+            </a>
+
+            <a href="{% url 'delete_post' post.id %}" 
+               class="btn btn-sm btn-outline-danger"
+               onclick="return confirm('Delete this post?');">
+                🗑 Delete
+            </a>
+
+        </div>
+        {% endif %}
+
+        <!-- COMMENT BOX -->
+        <div id="comment-box-{{ post.id }}" style="display:none; margin-top:10px;">
+            <form method="POST" action="{% url 'add_comment' post.id %}">
+                {% csrf_token %}
+                <input type="text" name="content" class="form-control mb-2"
+                       placeholder="Write a comment...">
+                <button class="btn btn-sm btn-primary">Post</button>
+            </form>
+        </div>
+
+        <!-- COMMENTS -->
+        <div style="margin-top:10px;">
+            {% for comment in post.comment_set.all %}
+                <div style="font-size:14px; margin-bottom:5px;">
+                    <b>{{ comment.user.username }}</b>: {{ comment.content }}
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    {% empty %}
+    <div class="post-card">
+        No posts yet. Be the first to post 🚀
+    </div>
+    {% endfor %}
+
+</div>
+
+<script>
+function toggleComment(id) {
+    let box = document.getElementById("comment-box-" + id);
+    box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+function sharePost() {
+    navigator.clipboard.writeText(window.location.href);
+    alert("🔗 Link copied!");
+}
+</script>
+
+{% endblock %}

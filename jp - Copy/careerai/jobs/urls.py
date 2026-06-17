@@ -1,0 +1,30 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('login/', views.login_view, name='login'),
+    path('register/', views.register_view, name='register'),
+    path('logout/', views.logout_view, name='logout'),
+    path('profile/', views.profile_view, name='profile'),
+    path('save-job/', views.save_job, name='save_job'),
+    path('saved-jobs/', views.saved_jobs, name='saved_jobs'), 
+    path('delete-job/<int:job_id>/', views.delete_saved_job, name='delete_saved_job'),
+    path('apply-job/', views.apply_job, name='apply_job'),
+    path('applications/', views.my_applications, name='applications'),
+    path('applied-jobs/', views.applied_jobs, name='applied_jobs'),
+    path('dashboard/', views.dashboard, name='dashboard'),
+    path('posts/', views.posts, name='posts'),
+    path('like/<int:post_id>/', views.like_post, name='like_post'),
+    path('comment/<int:post_id>/', views.add_comment, name='add_comment'),
+    path('delete-post/<int:post_id>/', views.delete_post, name='delete_post'),
+    path('edit-post/<int:post_id>/', views.edit_post, name='edit_post'),
+    path('edit-profile/', views.edit_profile, name='edit_profile'),
+    path('delete-applied-job/<int:job_id>/', views.delete_applied_job, name='delete_applied_job'),
+    path('delete-saved-job/<int:job_id>/', views.delete_saved_job, name='delete_saved_job'),
+    path('recruiter/', views.recruiter_dashboard, name='recruiter_dashboard'),
+    path('update-status/<int:app_id>/', views.update_status, name='update_status'),
+    path('accept/<int:job_id>/', views.accept_job, name='accept_job'),
+    path('reject/<int:job_id>/', views.reject_job, name='reject_job'),
+    path('update-status/<int:app_id>/', views.update_application_status, name='update_application_status'),
+]

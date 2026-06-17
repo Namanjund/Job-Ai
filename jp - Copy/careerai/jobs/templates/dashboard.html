@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card">
+
+    <h2>👋 Welcome back, {{ request.user.username }}</h2>
+    <p class="text-muted">Your AI-powered job dashboard is ready</p>
+
+</div>
+
+<!-- QUICK ACTIONS -->
+<div class="row">
+
+    <div class="col-md-4">
+        <div class="card text-center">
+            <h5>💼 Find Jobs</h5>
+            <p>AI job recommendations</p>
+            <a href="{% url 'home' %}" class="btn btn-primary btn-sm">Go</a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center">
+            <h5>❤️ Saved Jobs</h5>
+            <p>Your shortlisted jobs</p>
+            <a href="{% url 'saved_jobs' %}" class="btn btn-danger btn-sm">Open</a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center">
+            <h5>📄 Applied Jobs</h5>
+            <p>Track applications</p>
+            <a href="{% url 'applied_jobs' %}" class="btn btn-success btn-sm">View</a>
+        </div>
+    </div>
+
+</div>
+
+<!-- STATS SECTION -->
+<div class="card mt-3">
+
+    <h5>📊 Your Activity</h5>
+
+    <p>Welcome to your dashboard. Start exploring jobs and applying.</p>
+
+</div>
+
+{% endblock %}

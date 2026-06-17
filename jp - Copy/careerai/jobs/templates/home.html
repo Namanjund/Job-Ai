@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+/* ===== BACKGROUND ===== */
+.main {
+    background: linear-gradient(120deg, #eef2ff, #f8fafc);
+}
+
+/* ===== SEARCH HERO ===== */
+.hero {
+    background: linear-gradient(135deg, #0a66c2, #2563eb);
+    color: white;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.hero h3 {
+    font-weight: bold;
+}
+
+.hero input {
+    border-radius: 10px;
+}
+
+/* ===== DASHBOARD ===== */
+.dashboard {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-box {
+    flex: 1;
+    background: white;
+    padding: 18px;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+    transition: 0.2s;
+}
+
+.stat-box:hover {
+    transform: translateY(-4px);
+}
+
+.stat-number {
+    font-size: 24px;
+    font-weight: bold;
+    color: #0a66c2;
+}
+
+/* ===== JOB CARD ===== */
+.job-card {
+    background: white;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+    transition: 0.3s;
+    position: relative;
+}
+
+.job-card:hover {
+    transform: translateY(-5px);
+}
+
+/* LEFT BORDER ACCENT */
+.job-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 5px;
+    background: #0a66c2;
+    border-radius: 10px 0 0 10px;
+}
+
+/* HEADER */
+.job-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* TITLE */
+.job-title {
+    font-size: 19px;
+    font-weight: 600;
+}
+
+/* COMPANY */
+.company {
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* SKILLS */
+.skills {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #475569;
+}
+
+/* SCORE BADGE */
+.score {
+    background: #e0f2fe;
+    color: #0284c7;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* BUTTONS */
+.action-buttons {
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+}
+
+.btn-save {
+    border-radius: 20px;
+}
+
+.btn-apply {
+    border-radius: 20px;
+}
+
+/* EMPTY STATE */
+.empty-box {
+    text-align: center;
+    padding: 30px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+}
+
+</style>
+
+<!-- 🔥 HERO SEARCH -->
+<div class="hero">
+    <h3>💼 Find Your Dream Job</h3>
+    <p>AI-powered job recommendations just for you</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="row">
+            <div class="col-md-5">
+                <input type="text" name="skills" class="form-control mb-2"
+                       placeholder="Skills (Python, SQL)">
+            </div>
+
+            <div class="col-md-5">
+                <input type="text" name="location" class="form-control mb-2"
+                       placeholder="Location">
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-light w-100">
+                    🔍 Search
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- 📊 DASHBOARD -->
+{% if jobs %}
+<div class="dashboard">
+    <div class="stat-box">
+        📊 Total Jobs
+        <div class="stat-number">{{ jobs|length }}</div>
+    </div>
+
+    <div class="stat-box">
+        🎯 Best Match
+        <div class="stat-number">{{ jobs.0.score|default:0 }}%</div>
+    </div>
+
+    <div class="stat-box">
+        🚀 Opportunities
+        <div class="stat-number">+{{ jobs|length|add:5 }}</div>
+    </div>
+</div>
+{% endif %}
+
+<!-- 💼 JOB LIST -->
+{% for job in jobs %}
+<div class="job-card">
+
+    <div class="job-header">
+        <div>
+            <div class="job-title">{{ job.job_title }}</div>
+            <div class="company">
+                🏢 {{ job.company }} • 📍 {{ job.location }}
+            </div>
+        </div>
+
+        <div class="score">
+            {{ job.score }}% Match
+        </div>
+    </div>
+
+    <div class="skills">
+        🛠 {{ job.skills }}
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="action-buttons">
+
+        <!-- SAVE -->
+        <form method="POST" action="/save-job/">
+            {% csrf_token %}
+            <input type="hidden" name="job_title" value="{{ job.job_title }}">
+            <input type="hidden" name="company" value="{{ job.company }}">
+            <input type="hidden" name="location" value="{{ job.location }}">
+            <input type="hidden" name="score" value="{{ job.score }}">
+
+            <button class="btn btn-outline-danger btn-sm btn-save">
+                ❤️ Save
+            </button>
+        </form>
+
+        <!-- APPLY -->
+        <form method="POST" action="/apply-job/">
+            {% csrf_token %}
+            <input type="hidden" name="job_title" value="{{ job.job_title }}">
+            <input type="hidden" name="company" value="{{ job.company }}">
+            <input type="hidden" name="location" value="{{ job.location }}">
+
+            <button class="btn btn-success btn-sm btn-apply">
+                🚀 Apply Now
+            </button>
+        </form>
+
+    </div>
+
+</div>
+{% empty %}
+<div class="empty-box">
+    <h5>🔍 No jobs yet</h5>
+    <p>Enter your skills to discover opportunities</p>
+</div>
+{% endfor %}
+
+{% endblock %}

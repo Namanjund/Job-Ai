@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card" style="max-width:600px; margin:auto;">
+    <h4>✏️ Edit Post</h4>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <textarea name="content" class="form-control mb-3" rows="4">{{ post.content }}</textarea>
+
+        <button class="btn btn-success w-100">Update Post</button>
+    </form>
+</div>
+
+{% endblock %}
